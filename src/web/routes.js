@@ -53,4 +53,25 @@ router.post('/login', async (req, res) => {
   }
 });
 
+
+router.get('/change-password', (_req, res) => {
+  res.render('change-password', { year: new Date().getFullYear() })
+})
+
+router.post('/change-password', async (req, res) => {
+  try {
+    const user = await userService.changePassword(req.body);
+    res.status(200).json(user);
+    
+  } catch (error) {
+    const status = error.status ?? 500;
+    const details = error.details ?? [];
+
+    res.status(status).json({
+      error: error.message,
+      details,
+    });
+  }
+})
+
 export default router;

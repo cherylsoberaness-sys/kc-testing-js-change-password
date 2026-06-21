@@ -134,3 +134,36 @@ export async function login({ email, password }) {
 
   return safeUser;
 }
+
+
+export async function changePassword({ email, currentPassword, newPassword }) {
+  const normalizedEmail = normalizeEmail(email);
+  const user = await userRepository.findOne({email: normalizedEmail});
+
+  if (!user) {
+    throw createError('INVALID_CREDENTIALS', 'Credenciales incorrectas');
+  }
+  const passwordMatches = await comparePassword(currentPassword, user.password);
+
+  if(!passwordMatches) {
+    throw createError('INVALID_CREDENTIALS', 'Credenciales incorrectas');
+  }
+  if(newPassword === currentPassword) {
+    throw createError('VALIDATION', 'La nueva contrasena debe ser distinta a la actual');
+  }
+
+  const { valid, errors } = validatePassword(newPassword);
+
+  if(!valid) {
+    throw createError('VALIDATION', 'La contraseña no cumple el formato', errors);
+  }
+  
+  const hashedPassword = await hashPassword(newPassword);
+  
+  const updatedUser = await userRepository.updateOne({ id: user.id }, { password: hashedPassword });
+
+  const { password: _omitted, ...safeUser } = updatedUser;
+
+  return safeUser;
+}
+

@@ -41,6 +41,8 @@ beforeEach(() => {
     userRepositoy.create.mockResolvedValue(CREATED_USER);
     // userRepositoy.create.mockImplementation(async () => CREATED_USER);
 
+
+
 });
 
 it('registra a un usuario con email y password válidos', async () => {
@@ -123,4 +125,3 @@ it('no llamamos a comparePassword si el usuario no existe', async () => {
     // Nos interesa el Spy, no la excepción
     expect(hashPasswordModule.comparePassword).not.toHaveBeenCalled();
 });
-
